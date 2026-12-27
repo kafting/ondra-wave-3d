@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#062038" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>Ondra 3D — Canlı Dalga Oyunu</title>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="game-stage">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Floating 3D-projected popups -->
+        <div id="popups-layer" aria-hidden="true"></div>
+
+        <!-- Minimal top HUD -->
+        <header id="hud" class="hidden">
+          <div class="hud-left">
+            <div class="hud-score-wrap">
+              <span class="hud-label" data-i18n="scoreLabel">SKOR</span>
+              <span id="hud-score" class="hud-score">0</span>
+            </div>
+            <div id="hud-combo" class="combo-badge hidden">x2</div>
+          </div>
+
+          <div class="hud-center">
+            <div class="wave-pill">
+              <span data-i18n="waveLabel">BÖLÜM</span>
+              <strong id="hud-wave">1</strong>
+              <span class="pill-sep">·</span>
+              <strong id="hud-moves">0/4</strong>
+            </div>
+            <div id="hud-pearl-pips" class="pearl-pips"></div>
+          </div>
+
+          <div class="hud-right">
+            <div id="hud-lives" class="lives-row"></div>
+            <button id="btn-retry-hud" class="icon-btn" type="button" aria-label="Retry Stage">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1.5" />
+                <rect x="14" y="4" width="4" height="16" rx="1.5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="fever-track">
+            <div id="fever-fill" class="fever-fill"></div>
+          </div>
+        </header>
+
+        <!-- Brief non-blocking Stage Intro pill -->
+        <div id="stage-intro" class="stage-intro hidden" aria-live="polite">BÖLÜM 1 · İLK DALGA</div>
+
+        <!-- Stage Clear celebration banner -->
+        <div id="stage-banner" class="stage-banner hidden" aria-live="polite">
+          <div id="stage-banner-title" class="stage-banner-title">BÖLÜM 1 TAMAMLANDI!</div>
+          <div id="stage-banner-stars" class="stage-banner-stars">★★★</div>
+          <div id="stage-banner-bonus" class="stage-banner-bonus">+1.200</div>
+        </div>
+
+        <!-- First-play / early stage bottom hint -->
+        <div id="onboard-hint" class="onboard-hint hidden">
+          İncinin arkasına dokun veya suya akıntı çiz → altın halkaya ulaştır
+        </div>
+
+        <!-- TITLE / MENU OVERLAY (middle stays pointer-events: none so user can ripple the water!) -->
+        <section id="overlay-menu" class="overlay menu-overlay">
+          <div class="menu-top">
+            <div class="record-pill">
+              <span><em data-i18n="bestScore">REKOR</em> <strong id="menu-best-score">0</strong></span>
+              <span class="sep">•</span>
+              <span><em data-i18n="bestWave">DALGA</em> <strong id="menu-best-wave">1</strong></span>
+            </div>
+          </div>
+
+          <div class="menu-center">
+            <h1 class="logo-title" data-i18n="title">ONDRA</h1>
+            <p class="subtitle" data-i18n="subtitle">Canlı 3D Dalga Oyunu</p>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play" type="button" class="primary-btn" data-i18n="play">OYNA</button>
+            <div class="secondary-row">
+              <button id="btn-skins" type="button" class="glass-btn" data-i18n="skinsBtn">İNCİLER</button>
+              <button id="btn-settings" type="button" class="glass-btn" data-i18n="settingsBtn">AYARLAR</button>
+            </div>
+            <div class="menu-tip" data-i18n="menuTip">Suya dokunup dalga oluşturabilirsin</div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="overlay-pause" class="overlay modal-overlay hidden">
+          <div class="modal-card">
+            <h2 class="modal-title" data-i18n="pauseTitle">DURAKLATILDI</h2>
+            <div class="modal-stack">
+              <button id="btn-resume" type="button" class="primary-btn" data-i18n="resume">DEVAM ET</button>
+              <button id="btn-retry-pause" type="button" class="glass-btn" data-i18n="retryStage">BÖLÜMÜ YENİLE</button>
+              <button id="btn-restart" type="button" class="glass-btn" data-i18n="restart">BAŞTAN BAŞLA</button>
+              <button id="btn-quick-audio" type="button" class="glass-btn">
+                <span data-i18n="soundQuick">SES</span>: <strong id="quick-audio-state">AÇIK</strong>
+              </button>
+              <button id="btn-menu" type="button" class="text-btn" data-i18n="mainMenu">ANA MENÜ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER OVERLAY -->
+        <section id="overlay-gameover" class="overlay modal-overlay hidden">
+          <div class="modal-card">
+            <div id="gameover-record-badge" class="record-badge hidden" data-i18n="newRecord">YENİ REKOR!</div>
+            <h2 class="modal-title" data-i18n="gameOverTitle">OYUN BİTTİ</h2>
+
+            <div class="stat-hero">
+              <span class="stat-label" data-i18n="finalScore">TOPLAM SKOR</span>
+              <strong id="go-score" class="stat-big">0</strong>
+            </div>
+
+            <div class="stat-grid-3">
+              <div class="stat-box">
+                <span data-i18n="waveReached">DALGA</span>
+                <strong id="go-wave">1</strong>
+              </div>
+              <div class="stat-box">
+                <span data-i18n="maxCombo">KOMBO</span>
+                <strong id="go-combo">0</strong>
+              </div>
+              <div class="stat-box">
+                <span data-i18n="mineClashes">MAYIN</span>
+                <strong id="go-clashes">0</strong>
+              </div>
+            </div>
+
+            <div id="go-unlock-banner" class="unlock-banner hidden">
+              <span data-i18n="unlockedSkinBanner">YENİ İNCİ AÇILDI</span>: <strong id="go-unlock-name"></strong>
+            </div>
+
+            <div class="modal-stack">
+              <button id="btn-play-again" type="button" class="primary-btn" data-i18n="playAgain">BÖLÜMÜ TEKRAR DENE</button>
+              <button id="btn-restart-from-one" type="button" class="glass-btn" data-i18n="startFromOne">1. BÖLÜMDEN BAŞLA</button>
+              <button id="btn-go-menu" type="button" class="text-btn" data-i18n="mainMenu">ANA MENÜ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SKINS MODAL -->
+        <section id="overlay-skins" class="overlay modal-overlay hidden">
+          <div class="modal-card wide">
+            <div class="modal-header">
+              <h2 class="modal-title" data-i18n="skinsTitle">İNCİLER</h2>
+              <button id="btn-close-skins" class="close-btn" type="button" aria-label="Close">×</button>
+            </div>
+            <div id="skins-grid" class="skins-grid"></div>
+          </div>
+        </section>
+
+        <!-- SETTINGS MODAL -->
+        <section id="overlay-settings" class="overlay modal-overlay hidden">
+          <div class="modal-card wide">
+            <div class="modal-header">
+              <h2 class="modal-title" data-i18n="settingsTitle">AYARLAR</h2>
+              <button id="btn-close-settings" class="close-btn" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="settings-list">
+              <div class="setting-row">
+                <span data-i18n="sfx">Ses Efektleri</span>
+                <button id="toggle-sfx" type="button" class="pill-toggle">AÇIK</button>
+              </div>
+              <div class="setting-row">
+                <span data-i18n="haptics">Titreşim</span>
+                <button id="toggle-haptics" type="button" class="pill-toggle">AÇIK</button>
+              </div>
+              <div class="setting-row">
+                <span data-i18n="quality">Grafik Kalitesi</span>
+                <button id="toggle-quality" type="button" class="pill-toggle">YÜKSEK</button>
+              </div>
+              <div class="setting-row">
+                <span data-i18n="language">Dil</span>
+                <button id="toggle-lang" type="button" class="pill-toggle accent">TR</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

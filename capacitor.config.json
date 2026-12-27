@@ -1,0 +1,18 @@
+{
+  "appId": "com.lunestudio.ondraWave",
+  "appName": "Ondra",
+  "webDir": "dist",
+  "backgroundColor": "#061b30",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Ondra 3D — Canlı Dalga Oyunu",
+  "short_name": "Ondra 3D",
+  "description": "Original portrait 3D real-time water wave arcade game built with Three.js.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#062038",
+  "theme_color": "#062038",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
