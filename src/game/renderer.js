@@ -33,6 +33,20 @@ export class OndraRenderer {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.setQuality('high');
 
+    // Recover gracefully if iOS reclaims the WebGL context in background
+    this.contextLost = false;
+    this._onContextLost = (e) => {
+      e.preventDefault();
+      this.contextLost = true;
+    };
+    this._onContextRestored = () => {
+      this.contextLost = false;
+      this.setQuality(this.quality);
+      this.resize(this.canvas.clientWidth || 390, this.canvas.clientHeight || 844);
+    };
+    this.canvas.addEventListener('webglcontextlost', this._onContextLost, false);
+    this.canvas.addEventListener('webglcontextrestored', this._onContextRestored, false);
+
     // Sunlit Mediterranean sky environment for glistening pearls, gold & travertine
     this._createStudioEnv();
     this.scene.environmentIntensity = 0.78;
@@ -1005,6 +1019,7 @@ export class OndraRenderer {
   }
 
   render(dt, state) {
+    if (this.contextLost) return;
     this.time += dt;
     const { sim, sanctuary, pearls, mines, buoys = [], stars, feverActive, chargeInfo, mode } = state;
 

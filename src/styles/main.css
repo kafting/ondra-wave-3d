@@ -51,8 +51,8 @@ body {
   touch-action: none;
 }
 
-/* Centered sleek portrait phone frame on desktop browsers */
-@media (min-width: 561px) {
+/* Centered sleek portrait phone frame on desktop browsers only (keep iPad full-bleed) */
+@media (min-width: 561px) and (hover: hover) and (pointer: fine) {
   #app-shell {
     padding: 16px;
   }
