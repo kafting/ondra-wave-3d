@@ -5,7 +5,7 @@
 - **Ekran Adı (Display Name):** Ondra
 - **iOS Bundle ID:** `com.lunestudio.ondraWave`
 - **SKU:** `ondra-wave-3d-001`
-- **Sürüm:** `1.0.0`
+- **Sürüm:** `1.0.1`
 - **Yaş Derecelendirmesi:** 4+
 - **Kategori:** Games → Puzzle (Birincil), Casual (İkincil)
 - **Destek E-postası:** `aliyev1520@gmail.com`
@@ -39,7 +39,7 @@ Uygulama ilk açılışta iPhone/iPad sistem dilini otomatik algılar ve Ayarlar
   • 6 shifting architectural pool ambiances: Aegean Dawn, Emerald Lagoon, Solar Terrace, Moonlit Cove, Sakura Onsen & Glacier Bay
   • 5 unlockable 3D pearl appearances earned as your score climbs
   • 8 languages with automatic device-language detection (EN, TR, ES, DE, FR, PT, JA, KO)
-  • Plays completely offline — zero tracking, zero ads, pure fluid play
+  • Plays offline — pure fluid gameplay with optional rewarded continues
 
 ---
 
@@ -57,12 +57,12 @@ Uygulama ilk açılışta iPhone/iPad sistem dilini otomatik algılar ve Ayarlar
   • 6 farklı havuz ambiyansı: Ege Şafağı, Zümrüt Lagün, Gün Batımı Terası, Ay Işığı Koyu, Sakura Havuzu ve Buzul Koyu
   • Skorla açılan 5 farklı 3D inci görünümü
   • Cihaz dilini otomatik algılayan 8 dil desteği (TR, EN, ES, DE, FR, PT, JA, KO)
-  • Tamamen çevrimdışı — veri toplamaz
+  • Çevrimdışı oynanır — isteğe bağlı ödüllü devam desteğiyle akıcı deneyim
 
 ---
 
 ## Gizlilik Politikası (Privacy Policy)
-- Uygulama tamamen çevrimdışı çalışır.
-- Hiçbir kişisel veri, konum, cihaz kimliği veya kullanım bilgisi toplanmaz ve üçüncü taraflarla paylaşılmaz.
+- Uygulama hesap veya giriş gerektirmez.
 - Skorlar, açılan inciler ve dil/ses tercihleri yalnızca cihazın yerel depolamasında (`localStorage`) saklanır.
+- Reklamlar **Google AdMob** tarafından sunulur; ATT (App Tracking Transparency) izni verildiğinde kişiselleştirilmiş reklamlar, reddedildiğinde kişiselleştirilmemiş reklamlar gösterilir.
 - Destek / İletişim: `aliyev1520@gmail.com`

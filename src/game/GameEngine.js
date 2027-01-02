@@ -1,3 +1,4 @@
+import { ads } from './ads.js';
 import { AudioEngine } from './audio.js';
 import { haptics } from './haptics.js';
 import { t } from './i18n.js';
@@ -368,10 +369,33 @@ export class GameEngine {
       this.feverTimer = 0;
       this.combo = 0;
       this.comboTimer = 0;
+      ads.maybeShowInterstitial(this.audio).catch(() => {});
     }
     this.mode = 'PLAYING';
     this._loadStage(this.stageNumber, true);
     this.ui.onModeChange?.('PLAYING');
+  }
+
+  reviveStage() {
+    if (this.mode !== 'GAME_OVER') return;
+    this.audio.unlock();
+    this.audio.setPaused(false);
+    this.lives = 3;
+    for (const p of this.pearls) {
+      if (!p.active) {
+        p.active = true;
+        p.x = p.startX;
+        p.z = p.startZ;
+        p.vx = 0;
+        p.vz = 0;
+        p.trail = [];
+      }
+      p.grace = 2.4;
+    }
+    this.pearlsRescued = this.pearls.filter((p) => !p.active).length;
+    this.mode = 'PLAYING';
+    this.ui.onModeChange?.('PLAYING');
+    this._emitHud(true);
   }
 
   startGame() {
@@ -671,7 +695,11 @@ export class GameEngine {
     if (this.stageClearTimer > 0) {
       this.stageClearTimer -= dt;
       if (this.stageClearTimer <= 0) {
-        this._loadStage(this.stageNumber + 1, false);
+        const nextStage = this.stageNumber + 1;
+        if (this.stageNumber % 2 === 0) {
+          ads.maybeShowInterstitial(this.audio).catch(() => {});
+        }
+        this._loadStage(nextStage, false);
       }
       return;
     }

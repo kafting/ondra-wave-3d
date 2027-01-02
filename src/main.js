@@ -1,4 +1,5 @@
 import './styles/main.css';
+import { ads } from './game/ads.js';
 import { GameEngine } from './game/GameEngine.js';
 import { getBiomeLabel, getSkinLabel, LANG_LABELS, SUPPORTED_LANGS, t } from './game/i18n.js';
 import { getSkin, PEARL_SKINS } from './game/themes.js';
@@ -39,6 +40,7 @@ const goClashes = $('go-clashes');
 const goRecordBadge = $('gameover-record-badge');
 const goUnlockBanner = $('go-unlock-banner');
 const goUnlockName = $('go-unlock-name');
+const btnWatchAdContinue = $('btn-watch-ad-continue');
 
 const skinsGrid = $('skins-grid');
 
@@ -230,6 +232,8 @@ function handleGameOver({ score, wave, maxCombo, mineClashes, isNewRecord, newly
   } else {
     goUnlockBanner.classList.add('hidden');
   }
+  btnWatchAdContinue.classList.toggle('hidden', !ads.isRewardedReady());
+  btnWatchAdContinue.disabled = false;
   renderSkinsGrid();
 }
 
@@ -246,6 +250,7 @@ engine = new GameEngine(canvas, {
 applyTranslations();
 engine.start();
 handleModeChange('MENU');
+ads.init().catch(() => {});
 
 $('btn-play').addEventListener('click', () => engine.startGame());
 $('btn-pause').addEventListener('click', () => engine.pause());
@@ -255,6 +260,17 @@ $('btn-resume').addEventListener('click', () => engine.resume());
 $('btn-restart').addEventListener('click', () => engine.startGame());
 $('btn-menu').addEventListener('click', () => engine.goToMenu());
 $('btn-play-again').addEventListener('click', () => engine.retryStage());
+btnWatchAdContinue.addEventListener('click', async () => {
+  if (btnWatchAdContinue.disabled) return;
+  btnWatchAdContinue.disabled = true;
+  const rewarded = await ads.showRewardedContinue(engine.audio);
+  if (rewarded) {
+    engine.reviveStage();
+  } else {
+    btnWatchAdContinue.classList.toggle('hidden', !ads.isRewardedReady());
+    btnWatchAdContinue.disabled = false;
+  }
+});
 $('btn-restart-from-one').addEventListener('click', () => engine.startGame());
 $('btn-go-menu').addEventListener('click', () => engine.goToMenu());
 

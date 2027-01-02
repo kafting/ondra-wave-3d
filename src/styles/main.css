@@ -758,3 +758,36 @@ body {
   color: #031526;
   border-color: var(--aqua);
 }
+
+.ad-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: 1px solid rgba(77, 238, 227, 0.65);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(25, 168, 178, 0.92) 0%, rgba(18, 118, 152, 0.92) 100%);
+  color: #f4fffe;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(25, 168, 178, 0.3);
+  transition: transform 0.12s ease;
+}
+
+.ad-btn:active {
+  transform: scale(0.96);
+}
+
+.ad-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Reserve breathing room when the bottom adaptive AdMob banner is active */
+body.has-ad-banner #onboard-hint {
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 62px);
+}
+
+body.has-ad-banner .menu-actions {
+  margin-bottom: 62px;
+}
