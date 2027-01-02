@@ -118,7 +118,14 @@ jobs:
           security default-keychain -s "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
 
-          PROFILE_UUID="$(security cms -D -i "$PROFILE_PATH" | /usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin)"
+          PROFILE_UUID="$(python3 - "$PROFILE_PATH" <<'PY'
+          import plistlib, sys
+          raw = open(sys.argv[1], "rb").read()
+          s = raw.index(b"<?xml")
+          e = raw.index(b"</plist>") + len(b"</plist>")
+          print(plistlib.loads(raw[s:e])["UUID"])
+          PY
+          )"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
           echo "Installed profile UUID=$PROFILE_UUID"
