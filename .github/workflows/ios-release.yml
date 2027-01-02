@@ -6,8 +6,19 @@ on:
       version:
         description: 'Marketing version (CFBundleShortVersionString)'
         required: false
-        default: '1.0.0'
+        default: '1.0.1'
         type: string
+      runner:
+        description: 'macOS runner label (macos-26-intel avoids arm64 queue delays)'
+        required: false
+        default: 'macos-26-intel'
+        type: choice
+        options:
+          - macos-26-intel
+          - macos-latest
+  push:
+    tags:
+      - 'v*'
 
 concurrency:
   group: ios-release-${{ github.ref }}
@@ -16,8 +27,8 @@ concurrency:
 jobs:
   build-and-upload:
     name: Build & Upload to TestFlight
-    runs-on: macos-latest
-    timeout-minutes: 45
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
+    timeout-minutes: 55
 
     steps:
       - name: Checkout repository
@@ -40,7 +51,7 @@ jobs:
 
       - name: Set iOS version and build number
         env:
-          APP_VERSION: ${{ inputs.version || '1.0.0' }}
+          APP_VERSION: ${{ inputs.version || '1.0.1' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           PLIST="ios/App/App/Info.plist"
@@ -141,7 +152,7 @@ jobs:
 
       - name: Archive iOS app
         env:
-          APP_VERSION: ${{ inputs.version || '1.0.0' }}
+          APP_VERSION: ${{ inputs.version || '1.0.1' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -o pipefail
