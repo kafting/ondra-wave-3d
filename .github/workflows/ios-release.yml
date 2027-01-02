@@ -145,6 +145,22 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -o pipefail
+          python3 - <<'PY'
+          import re
+          path = "ios/App/App.xcodeproj/project.pbxproj"
+          text = open(path, encoding="utf-8").read()
+          pattern = r"(504EC3181FED79650016851F /\* Release \*/ = \{.*?)(CODE_SIGN_STYLE = Automatic;)"
+          replacement = (
+              r'\1CODE_SIGN_IDENTITY = "Apple Distribution";\n'
+              r'\t\t\t\tCODE_SIGN_STYLE = Manual;\n'
+              r'\t\t\t\tDEVELOPMENT_TEAM = D25UV664A3;\n'
+              r'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = Ondra3D_AppStore;'
+          )
+          new_text, count = re.subn(pattern, replacement, text, count=1, flags=re.S)
+          assert count == 1, f"Expected to patch 1 Release block, patched {count}"
+          open(path, "w", encoding="utf-8").write(new_text)
+          print("Patched App Release target to Manual Apple Distribution signing")
+          PY
           mkdir -p build
           xcodebuild archive \
             -project ios/App/App.xcodeproj \
@@ -153,11 +169,7 @@ jobs:
             -destination "generic/platform=iOS" \
             -archivePath "$PWD/build/Ondra.xcarchive" \
             MARKETING_VERSION="$APP_VERSION" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            DEVELOPMENT_TEAM=D25UV664A3 \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="Ondra3D_AppStore"
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
 
       - name: Write ExportOptions.plist
         run: |
